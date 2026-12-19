@@ -13,7 +13,7 @@
 {{- $want := .Get "status" -}}
 {{- $thisYear := now.Year -}}
 {{- $items := slice -}}
-{{- range site.Data.projects -}}
+{{- range hugo.Data.projects -}}
   {{- $start := int (.start | default 0) -}}
   {{- $end := int (.end | default 0) -}}
   {{- $status := .status | default (cond (or (not .end) (ge $end $thisYear)) "ongoing" "finished") -}}

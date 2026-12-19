@@ -3,7 +3,11 @@
 
   Data source, one of:
     collection  Zotero collection key, e.g. "V7VQHBSW". Items are fetched from the Zotero API
-                at build time (site.Params.zotero.userID / site.Params.zotero.apiKey).
+                at build time (site.Params.zotero.userID). An API key is only needed for a
+                private library; it is read from the environment variable
+                HUGO_PARAMS_ZOTERO_APIKEY and never stored in the repository.
+                If a collection cannot be fetched, the build fails, so that the site is
+                never published with empty lists.
     (omit)      uses data/publications.json (CSL-JSON, e.g. a Better BibTeX auto-export)
 
   Layout (optional):
@@ -19,17 +23,24 @@
     {{< publications types="book" edited="exclude" >}}
     {{< publications collection="V7VQHBSW" >}}
 */ -}}
-{{- $source := site.Data.publications -}}
+{{- $source := hugo.Data.publications -}}
 {{- with .Get "collection" -}}
+  {{- $collection := . -}}
   {{- $source = slice -}}
   {{- $z := site.Params.zotero -}}
   {{- $api := $z.apiBase | default "https://api.zotero.org" -}}
-  {{- $url := printf "%s/users/%v/collections/%s/items/top?format=json&include=csljson&limit=100&key=%s" $api $z.userID . $z.apiKey -}}
-  {{- with try (resources.GetRemote $url) -}}
+  {{- $url := printf "%s/users/%v/collections/%s/items/top?format=json&include=csljson&limit=100" $api $z.userID $collection -}}
+  {{- /* The key, if there is one, is sent as a request header, so it never shows up in URLs or build logs. */ -}}
+  {{- $opts := dict -}}
+  {{- with $z.apiKey }}{{ $opts = dict "headers" (dict "Zotero-API-Key" .) }}{{ end -}}
+  {{- $hint := "If the Zotero library is private, the build needs an API key in HUGO_PARAMS_ZOTERO_APIKEY (repository secret ZOTERO_API_KEY)." -}}
+  {{- with try (resources.GetRemote $url $opts) -}}
     {{- with .Err -}}
-      {{- warnf "publications shortcode: could not fetch Zotero collection: %s" . -}}
+      {{- errorf "publications shortcode: could not fetch Zotero collection %s: %s\n%s" $collection . $hint -}}
     {{- else with .Value -}}
       {{- range (. | transform.Unmarshal) }}{{ with .csljson }}{{ $source = $source | append . }}{{ end }}{{ end -}}
+    {{- else -}}
+      {{- errorf "publications shortcode: Zotero collection %s was not found (user %v). %s" $collection $z.userID $hint -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

@@ -1,4 +1,4 @@
-baseURL: "https://wuebbena.github.io/web/" 
+baseURL: "https://www.thorstenwuebbena.de/"
 title: Thorsten Wübbena
 theme: PaperMod
 
@@ -7,9 +7,9 @@ enableRobotsTXT: true
 pagination:
   pagerSize: 20
 
-taxonomies:
-    tag: tags
- 
+# The site uses no tags and no feeds: do not build tag pages (/tags/) or RSS files.
+disableKinds: ["taxonomy", "term", "rss"]
+
 menu:
     main:
         - name: Publications
@@ -27,9 +27,9 @@ menu:
         - name: Interviews | Clips | Misc
           url: misc/
           weight: 5 
-        - name: Memberships | Committees | Reviewer
+        - name: Memberships, Committees, Reviewing
           url: memberships/
-          weight: 6 
+          weight: 6
         - name: Employment history
           url: employment/
           weight: 7 
@@ -61,7 +61,10 @@ params:
     math: false
     zotero:
         userID: 918848
-        apiKey: "W9aezGBJK25EKnNB1y6Ephdl"
+        # No API key here: this repository is public.
+        # A key is only needed if the Zotero library is private. It then comes from the
+        # environment variable HUGO_PARAMS_ZOTERO_APIKEY, which the GitHub workflows fill
+        # from the repository secret ZOTERO_API_KEY.
     profileMode:
           enabled: true
           title: Thorsten Wübbena
@@ -81,7 +84,7 @@ params:
               url: projects/
             - name: Interviews | Clips | Misc
               url: misc/
-            - name: Memberships | Committees | Reviewer
+            - name: Memberships, Committees, Reviewing
               url: memberships/
             - name: Employment history
               url: employment/

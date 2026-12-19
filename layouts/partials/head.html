@@ -143,11 +143,12 @@
 
 {{- partial "templates/opengraph.html" . }}
 {{- partial "templates/twitter_cards.html" . }}
+{{- /* Structured data: the home page describes a person (extend_head.html below), not the
+       "Organization" block the theme would print there. Other pages keep the theme's markup. */}}
+{{- if not .IsHome }}
 {{- partial "templates/schema_json.html" . }}
-
-{{ if and (hugo.IsProduction) (.Site.Params.googleAnalyticsID) }}
-{{- partial "analytics.html" . }}
-{{ end }}
+{{- end }}
+{{- partial "extend_head.html" . }}
 
 {{ if or .Page.Params.math .Site.Params.math }}
 {{- partial "math.html" .}}
