@@ -1,0 +1,35 @@
+{{/* gotmplfmt-ignore-all */ -}}
+{{- /*
+  Hugo's built-in sitemap template (v0.172.4) with one change: a page built from data files
+  (front matter "lastmodData", e.g. ["memberships"]) is dated by the later of its own last
+  commit and the last commit of those files. The data-file dates come from data/gitdates.yml,
+  which the deploy workflow writes before the build (step "Date the data files"). Without
+  that file (e.g. in a local build) every page keeps its own date.
+*/ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  {{- $dataDates := hugo.Data.gitdates | default dict }}
+  {{ range where .Pages "Sitemap.Disable" "ne" true }}
+    {{- if .Permalink -}}
+    {{- $lastmod := .Lastmod }}
+    {{- range .Params.lastmodData }}
+      {{- with index $dataDates . }}
+        {{- $t := time.AsTime . }}
+        {{- if or $lastmod.IsZero ($t.After $lastmod) }}{{ $lastmod = $t }}{{ end }}
+      {{- end }}
+    {{- end }}
+  <url>
+    <loc>{{ .Permalink }}</loc>{{ if not $lastmod.IsZero }}
+    <lastmod>{{ safeHTML ( $lastmod.Format "2006-01-02T15:04:05-07:00" ) }}</lastmod>{{ end }}{{ with .Sitemap.ChangeFreq }}
+    <changefreq>{{ . }}</changefreq>{{ end }}{{ if ge .Sitemap.Priority 0.0 }}
+    <priority>{{ .Sitemap.Priority }}</priority>{{ end }}{{ if .IsTranslated }}{{ range .AllTranslations }}
+    <xhtml:link
+                rel="alternate"
+                hreflang="{{ .Language.Locale }}"
+                href="{{ .Permalink }}"
+                />{{ end }}{{ end }}
+  </url>
+    {{- end -}}
+  {{ end }}
+</urlset>

@@ -48,6 +48,13 @@ jobs:
           submodules: recursive
           # Full history, so that Hugo can date each page by its last commit (enableGitInfo).
           fetch-depth: 0
+      - name: Date the data files
+        # Last commit date of each file in data/, for the sitemap (layouts/sitemap.xml).
+        run: |
+          git ls-files 'data/*.yml' | while read -r f; do
+            printf '%s: "%s"\n' "$(basename "$f" .yml)" "$(git log -1 --format=%aI -- "$f")"
+          done > data/gitdates.yml
+          cat data/gitdates.yml
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v6

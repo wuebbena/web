@@ -29,7 +29,7 @@ menu:
         - name: Interviews | Clips | Misc
           url: misc/
           weight: 5 
-        - name: Memberships, Committees, Reviewing
+        - name: Memberships | Committees | Reviewing
           url: memberships/
           weight: 6
         - name: Employment history
@@ -40,8 +40,10 @@ menu:
 
 params:
     description: "This website serves as a central hub for Thorsten Wübbena’s academic work."
-    # Preview image for links shared on Mastodon, LinkedIn etc. (og:image), on every page.
-    images: ["picture.jpeg"]
+    # Preview image for links shared on Mastodon, LinkedIn etc. (og:image), on every page:
+    # a 1200 x 630 px card with portrait, name and roles (static/og-image.png).
+    images: ["og-image.png"]
+    imageAlt: "Thorsten Wübbena – Professor of Digital Cultural Heritage, Mainz University of Applied Sciences; Head of the DH Lab, Leibniz Institute of European History (IEG)"
     author: Thorsten Wübbena
     DateFormat: "January 2026"
     defaultTheme: light
@@ -88,7 +90,7 @@ params:
               url: projects/
             - name: Interviews | Clips | Misc
               url: misc/
-            - name: Memberships, Committees, Reviewing
+            - name: Memberships | Committees | Reviewing
               url: memberships/
             - name: Employment history
               url: employment/
