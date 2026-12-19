@@ -1,5 +1,6 @@
 # Weekly check of all links on the website.
-# If broken links are found, a GitHub issue with the list is opened.
+# Broken links are collected in ONE GitHub issue (label "broken-links"): it is updated
+# on every run and closed automatically as soon as all links pass again.
 name: Check links
 
 on:
@@ -15,7 +16,7 @@ jobs:
   linkcheck:
     runs-on: ubuntu-latest
     env:
-      HUGO_VERSION: 0.147.2
+      HUGO_VERSION: 0.172.4
     steps:
       - name: Install Hugo CLI
         run: |
@@ -28,28 +29,69 @@ jobs:
           submodules: recursive
 
       - name: Build site
+        env:
+          # Only needed if the Zotero library is private (see config.yml).
+          HUGO_PARAMS_ZOTERO_APIKEY: ${{ secrets.ZOTERO_API_KEY }}
         run: hugo --baseURL "https://www.thorstenwuebbena.de/"
 
       - name: Check links
         id: lychee
         uses: lycheeverse/lychee-action@v2
         with:
+          # DOI links are not followed to the publisher: many publishers block automated
+          # requests (403, 202, timeouts), which used to flood the report with false alarms.
+          # Instead, --remap asks the DOI registry whether the DOI exists
+          # (https://doi.org/api/handles/<DOI>: 200 = registered, 404 = unknown DOI).
+          # A broken DOI therefore shows up in the report under that /api/handles/ address.
           # LinkedIn and Google Scholar block automated checks, so they are skipped.
           # 429 ("too many requests") counts as OK: the page exists, the server is just busy.
           args: >-
             --root-dir "${{ github.workspace }}/public"
             --max-concurrency 4
             --accept 200,206,429
+            --remap '^https?://(dx\.)?doi\.org/(10\..+)$ https://doi.org/api/handles/$2'
             --exclude "linkedin\.com"
             --exclude "scholar\.google\.com"
             "public/**/*.html"
           output: ./lychee/report.md
           fail: false
 
-      - name: Open an issue listing broken links
+      - name: Find open link reports
+        id: reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Numbers of all open report issues, newest first, e.g. "11 10 9".
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label broken-links --state open --limit 100 --json number --jq '[.[].number] | sort | reverse | map(tostring) | join(" ")')
+          echo "current=$(echo "$open" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "older=$(echo "$open" | cut -s -d' ' -f2-)" >> "$GITHUB_OUTPUT"
+
+      # Updates the newest open report; opens a new issue only if there is none.
+      - name: Update the report issue
         if: steps.lychee.outputs.exit_code != 0
+        id: report
         uses: peter-evans/create-issue-from-file@v6
         with:
+          issue-number: ${{ steps.reports.outputs.current }}
           title: Broken links found
           content-filepath: ./lychee/report.md
           labels: broken-links
+
+      - name: Close superseded and resolved reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LYCHEE_EXIT_CODE: ${{ steps.lychee.outputs.exit_code }}
+          CURRENT: ${{ steps.reports.outputs.current }}
+          OLDER: ${{ steps.reports.outputs.older }}
+        run: |
+          if [ "$LYCHEE_EXIT_CODE" = "0" ]; then
+            # No broken links left: close every open report.
+            for n in $CURRENT $OLDER; do
+              gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "All links passed the check on $(date -u +%F)."
+            done
+          else
+            # Keep only the newest report open.
+            for n in $OLDER; do
+              gh issue close "$n" --repo "$GITHUB_REPOSITORY" --reason "not planned" --comment "Superseded by #$CURRENT, which always holds the latest report."
+            done
+          fi

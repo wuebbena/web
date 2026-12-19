@@ -36,7 +36,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HUGO_VERSION: 0.147.2
+      HUGO_VERSION: 0.172.4
     steps:
       - name: Install Hugo CLI
         run: |
@@ -55,6 +55,8 @@ jobs:
         env:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
           HUGO_ENVIRONMENT: production
+          # Only needed if the Zotero library is private (see config.yml).
+          HUGO_PARAMS_ZOTERO_APIKEY: ${{ secrets.ZOTERO_API_KEY }}
         run: |
           hugo \
             --minify \
