@@ -7,12 +7,12 @@
 <meta name="robots" content="noindex, nofollow">
 {{- end }}
 
-{{- /* Title */}}
+{{- /* Title. A dash before the name, so that it stands apart from the vertical bars in page titles. */}}
 <title>
   {{- if eq .Kind "404" -}}
-    404: Page not found | {{ .Site.Title }}
+    404: Page not found – {{ .Site.Title }}
   {{- else if and (not .IsHome) .Title -}}
-    {{ .Title }} | {{ .Site.Title }}
+    {{ .Title }} – {{ .Site.Title }}
   {{- else -}}
     {{ .Site.Title }}
   {{- end -}}

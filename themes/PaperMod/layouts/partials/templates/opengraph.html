@@ -13,7 +13,8 @@
 {{- end }}
 
 {{- with or .Params.locale site.Language.Locale site.Language.Lang }}
-  <meta property="og:locale" content="{{ . }}">
+  {{- /* Open Graph writes locales with an underscore: en_GB, not en-GB. */}}
+  <meta property="og:locale" content="{{ replace . "-" "_" }}">
 {{- end }}
 
 {{- if .IsPage }}

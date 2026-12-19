@@ -7,51 +7,105 @@
 {{- end }}
 <meta property="og:image:alt" content="{{ site.Params.imageAlt | default site.Title }}">
 {{- end }}
+{{- /*
+  Home page: structured data (schema.org) in one graph:
+  - WebSite: the site's name, so that search engines show "Thorsten Wübbena" as the site name;
+  - ProfilePage: the home page is a profile page whose main subject is the person;
+  - Person: name, roles, affiliations and identifiers. "sameAs" lists the same person in
+    authority files and on other sites (Wikidata, GND, VIAF, ISNI, ORCID, OpenAlex, GEPRIS, ...).
+*/ -}}
 {{ if .IsHome }}
+{{- $home := site.Home.Permalink }}
+{{- $img := site.Params.profileMode.imageUrl | absURL }}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Person",
-  "@id": "https://www.thorstenwuebbena.de/#person",
-  "name": "Thorsten Wübbena",
-  "url": "https://www.thorstenwuebbena.de/",
-  "image": "https://www.thorstenwuebbena.de/picture.jpeg",
-"jobTitle": "Professor of Digital Cultural Heritage",
-  "worksFor": [
+  "@graph": [
     {
-      "@type": "CollegeOrUniversity",
-      "name": "Mainz University of Applied Sciences",
-      "url": "https://www.hs-mainz.de/en/"
+      "@type": "WebSite",
+      "@id": "{{ $home }}#website",
+      "url": "{{ $home }}",
+      "name": "Thorsten Wübbena",
+      "alternateName": ["Thorsten Wuebbena", "thorstenwuebbena.de"],
+      "inLanguage": "en",
+      "publisher": { "@id": "{{ $home }}#person" }
     },
     {
-      "@type": "EmployeeRole",
-      "roleName": "Head of the DH Lab",
-      "worksFor": {
-        "@type": "ResearchOrganization",
-        "name": "Leibniz Institute of European History (IEG)",
-        "url": "https://www.ieg-mainz.de/en/"
-      }
+      "@type": "ProfilePage",
+      "@id": "{{ $home }}#profilepage",
+      "url": "{{ $home }}",
+      "name": "Thorsten Wübbena",
+      "inLanguage": "en",
+      {{- if not .Lastmod.IsZero }}
+      "dateModified": "{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}",
+      {{- end }}
+      "isPartOf": { "@id": "{{ $home }}#website" },
+      "mainEntity": { "@id": "{{ $home }}#person" },
+      "primaryImageOfPage": { "@id": "{{ $home }}#portrait" }
+    },
+    {
+      "@type": "Person",
+      "@id": "{{ $home }}#person",
+      "name": "Thorsten Wübbena",
+      "alternateName": "Thorsten Wuebbena",
+      "honorificPrefix": "Prof.",
+      "givenName": "Thorsten",
+      "familyName": "Wübbena",
+      "url": "{{ $home }}",
+      "image": {
+        "@type": "ImageObject",
+        "@id": "{{ $home }}#portrait",
+        "url": "{{ $img }}",
+        "contentUrl": "{{ $img }}",
+        "width": 480,
+        "height": 480,
+        "caption": "Portrait of Thorsten Wübbena"
+      },
+      "jobTitle": "Professor of Digital Cultural Heritage",
+      "worksFor": [
+        {
+          "@type": "CollegeOrUniversity",
+          "name": "Mainz University of Applied Sciences",
+          "url": "https://www.hs-mainz.de/en/"
+        },
+        {
+          "@type": "EmployeeRole",
+          "roleName": "Head of the DH Lab",
+          "worksFor": {
+            "@type": "ResearchOrganization",
+            "name": "Leibniz Institute of European History (IEG)",
+            "url": "https://www.ieg-mainz.de/en/"
+          }
+        }
+      ],
+      "knowsAbout": [
+        "Digital Humanities",
+        "Digital Cultural Heritage",
+        "Digital Art History",
+        "Graph-based image databases"
+      ],
+      "identifier": [
+        { "@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0001-8172-6097" },
+        { "@type": "PropertyValue", "propertyID": "GND", "value": "123312396" },
+        { "@type": "PropertyValue", "propertyID": "ISNI", "value": "0000000058871715" },
+        { "@type": "PropertyValue", "propertyID": "Wikidata", "value": "Q42737846" }
+      ],
+      "sameAs": [
+        "https://orcid.org/0000-0001-8172-6097",
+        "https://www.wikidata.org/wiki/Q42737846",
+        "https://d-nb.info/gnd/123312396",
+        "https://viaf.org/viaf/30441689",
+        "https://isni.org/isni/0000000058871715",
+        "https://openalex.org/A5039744538",
+        "https://gepris.dfg.de/person/421554436",
+        "https://www.ieg-mainz.de/en/person/wuebbena/",
+        "https://scholar.google.com/citations?user=GjBl3mQAAAAJ",
+        "https://fedihum.org/@ThWuebbena",
+        "https://codeberg.org/wuebbena",
+        "https://github.com/wuebbena",
+        "https://de.linkedin.com/in/thorsten-w%C3%BCbbena-7a632043"
+      ]
     }
-  ], 
-  "knowsAbout": [
-    "Digital Humanities",
-    "Digital Cultural Heritage",
-    "Digital Art History",
-    "Graph-based image databases"
-  ],
-  "identifier": {
-    "@type": "PropertyValue",
-    "propertyID": "ORCID",
-    "value": "0000-0001-8172-6097"
-  },
-  "sameAs": [
-    "https://orcid.org/0000-0001-8172-6097",
-    "https://www.ieg-mainz.de/en/person/wuebbena/",
-    "https://fedihum.org/@ThWuebbena",
-    "https://codeberg.org/wuebbena",
-    "https://github.com/wuebbena",
-    "https://scholar.google.com/citations?user=GjBl3mQAAAAJ",
-    "https://de.linkedin.com/in/thorsten-w%C3%BCbbena-7a632043"
   ]
 }
 </script>
