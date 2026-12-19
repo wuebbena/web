@@ -41,6 +41,10 @@ menu:
 
 
 params:
+    # Ownership verification for search engines (Google Search Console). The code must stay:
+    # removing it ends the verification.
+    siteVerification:
+        google: "5ccgCoa-JcYLqIcEHVpFx16lEH_778stD21_dUnMCic"
     description: "This website serves as a central hub for Thorsten Wübbena’s academic work."
     # Preview image for links shared on Mastodon, LinkedIn etc. (og:image), on every page:
     # a 1200 x 630 px card with portrait, name and roles (static/og-image.png).

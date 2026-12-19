@@ -1,3 +1,12 @@
+{{- /* Ownership verification for search engines (codes in config.yml, params.siteVerification). */ -}}
+{{- with site.Params.siteVerification }}
+{{- with .google }}
+<meta name="google-site-verification" content="{{ . }}">
+{{- end }}
+{{- with .bing }}
+<meta name="msvalidate.01" content="{{ . }}">
+{{- end }}
+{{- end }}
 {{- /* Preview image (og:image, set in config.yml): its size, so that link previews can lay it out
        before loading it, and a description for screen readers. */ -}}
 {{- with site.Params.images }}
