@@ -8,6 +8,9 @@
   A project is ongoing if its "status" field says so, or (without "status") if it has
   no end year or its end year is the current year or later.
 
+  Order: by start year, newest first; projects with the same start year by end year,
+  latest first. Projects with the same years keep their order in data/projects.yml.
+
   Example:
     {{< projects status="ongoing" >}}
 */ -}}
@@ -19,9 +22,8 @@
   {{- $end := int (.end | default 0) -}}
   {{- $status := .status | default (cond (or (not .end) (ge $end $thisYear)) "ongoing" "finished") -}}
   {{- if or (not $want) (eq $want $status) -}}
-    {{- $sortkey := cond (eq $status "ongoing")
-          (add (mul $start 10000) $end)
-          (add (mul $end 10000) $start) -}}
+    {{- /* Same rule as Employment and Memberships: newest start year first, then latest end year. */ -}}
+    {{- $sortkey := add (mul $start 10000) $end -}}
     {{- $items = $items | append (dict "p" . "start" $start "end" $end "status" $status "sortkey" $sortkey) -}}
   {{- end -}}
 {{- end -}}

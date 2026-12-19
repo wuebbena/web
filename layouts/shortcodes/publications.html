@@ -13,6 +13,9 @@
   Layout (optional):
     group   "none" -> one flat list (default: grouped by year, the year in a column on the left)
 
+  Order: newest first by full date; within a year, entries with only a year come after the
+  dated ones. Entries with the same date (or only the same year) are ordered by title.
+
   Filters (optional, work with both sources):
     types   comma-separated CSL types, e.g. "article-journal,chapter,paper-conference"
     edited  "only"    -> only entries with editors but no authors (edited volumes)
@@ -75,12 +78,16 @@
       {{- if ge (len .) 2 }}{{ $sortkey = add $sortkey (mul (int (index . 1)) 100) }}{{ end -}}
       {{- if ge (len .) 3 }}{{ $sortkey = add $sortkey (int (index . 2)) }}{{ end -}}
     {{- end }}{{ end }}{{ end -}}
-    {{- $items = $items | append (dict "year" $year "sortkey" $sortkey "pub" .) -}}
+    {{- /* Title for ties: lower case, without leading quotes, brackets or other punctuation. */ -}}
+    {{- $titlekey := replaceRE `^[^\p{L}\p{N}]+` "" (lower (.title | default "")) -}}
+    {{- $items = $items | append (dict "year" $year "sortkey" $sortkey "title" $titlekey "pub" .) -}}
   {{- end -}}
 {{- end -}}
 
 {{- if $items }}
-{{- $sorted := sort $items "sortkey" "desc" }}
+{{- /* Newest first. Entries with the same date (or only a year) are ordered by title:
+       sort by title first, then by date; Hugo's sort keeps the order of equal entries. */}}
+{{- $sorted := sort (sort $items "title" "asc") "sortkey" "desc" }}
 {{- $groupByYear := ne ($.Get "group") "none" }}
 {{- $groups := slice }}
 {{- if $groupByYear }}
