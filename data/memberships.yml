@@ -20,13 +20,6 @@ positions:
 
   # --- Current ---------------------------------------------------------------
 
-  - role: Member of the Expert Advisory Board
-    organisation: DFG project »Das digitale Archiv der Städelschule (1920–1950)«
-    url: https://staedelschule.de/de/research/projects/digital-archive-project-1920-1950/
-    detail: DFG project no. 523868108
-    start: 2024
-    end: 2026
-
   - role: Board member
     organisation: prometheus – Das verteilte digitale Bildarchiv für Forschung und Lehre e. V.
     url: https://prometheus-bildarchiv.de/en/index
@@ -48,6 +41,14 @@ positions:
     start: 2012
 
   # --- Previous --------------------------------------------------------------
+
+  - role: Member of the Expert Advisory Board
+    organisation: DFG project »Das digitale Archiv der Städelschule (1920–1950)«
+    url: https://staedelschule.de/de/research/projects/digital-archive-project-1920-1950/
+    detail: DFG project no. 523868108
+    start: 2024
+    end: 2026
+    status: previous
 
   - role: Member of the Digital Humanities Specialists Board
     organisation: Shared Churches in Early Modern Europe
