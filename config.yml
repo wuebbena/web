@@ -3,6 +3,8 @@ title: Thorsten Wübbena
 theme: PaperMod
 
 enableInlineShortcodes: true
+# Page dates (sitemap, structured data) come from the last Git commit that changed the page's file.
+enableGitInfo: true
 enableRobotsTXT: true
 pagination:
   pagerSize: 20
@@ -38,6 +40,8 @@ menu:
 
 params:
     description: "This website serves as a central hub for Thorsten Wübbena’s academic work."
+    # Preview image for links shared on Mastodon, LinkedIn etc. (og:image), on every page.
+    images: ["picture.jpeg"]
     author: Thorsten Wübbena
     DateFormat: "January 2026"
     defaultTheme: light

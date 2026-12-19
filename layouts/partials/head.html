@@ -144,8 +144,12 @@
 {{- partial "templates/opengraph.html" . }}
 {{- partial "templates/twitter_cards.html" . }}
 {{- /* Structured data: the home page describes a person (extend_head.html below), not the
-       "Organization" block the theme would print there. Other pages keep the theme's markup. */}}
-{{- if not .IsHome }}
+       "Organization" block the theme would print there. Single pages (Location, Legal) are
+       plain web pages (page_schema.html), not the theme's "BlogPosting". Section pages keep
+       the theme's breadcrumb markup. */}}
+{{- if .IsPage }}
+{{- partial "page_schema.html" . }}
+{{- else if not .IsHome }}
 {{- partial "templates/schema_json.html" . }}
 {{- end }}
 {{- partial "extend_head.html" . }}

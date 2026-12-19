@@ -29,18 +29,29 @@
   {{- $source = slice -}}
   {{- $z := site.Params.zotero -}}
   {{- $api := $z.apiBase | default "https://api.zotero.org" -}}
-  {{- $url := printf "%s/users/%v/collections/%s/items/top?format=json&include=csljson&limit=100" $api $z.userID $collection -}}
   {{- /* The key, if there is one, is sent as a request header, so it never shows up in URLs or build logs. */ -}}
   {{- $opts := dict -}}
   {{- with $z.apiKey }}{{ $opts = dict "headers" (dict "Zotero-API-Key" .) }}{{ end -}}
   {{- $hint := "If the Zotero library is private, the build needs an API key in HUGO_PARAMS_ZOTERO_APIKEY (repository secret ZOTERO_API_KEY)." -}}
-  {{- with try (resources.GetRemote $url $opts) -}}
-    {{- with .Err -}}
-      {{- errorf "publications shortcode: could not fetch Zotero collection %s: %s\n%s" $collection . $hint -}}
-    {{- else with .Value -}}
-      {{- range (. | transform.Unmarshal) }}{{ with .csljson }}{{ $source = $source | append . }}{{ end }}{{ end -}}
-    {{- else -}}
-      {{- errorf "publications shortcode: Zotero collection %s was not found (user %v). %s" $collection $z.userID $hint -}}
+  {{- /* The Zotero API returns at most 100 items per request: fetch page after page until one comes back short. */ -}}
+  {{- $pageSize := 100 -}}
+  {{- $maxPages := 50 -}}
+  {{- range $n := seq 0 (sub $maxPages 1) -}}
+    {{- $url := printf "%s/users/%v/collections/%s/items/top?format=json&include=csljson&limit=%d&start=%d" $api $z.userID $collection $pageSize (mul $n $pageSize) -}}
+    {{- $batch := slice -}}
+    {{- with try (resources.GetRemote $url $opts) -}}
+      {{- with .Err -}}
+        {{- errorf "publications shortcode: could not fetch Zotero collection %s: %s\n%s" $collection . $hint -}}
+      {{- else with .Value -}}
+        {{- $batch = . | transform.Unmarshal -}}
+      {{- else -}}
+        {{- errorf "publications shortcode: Zotero collection %s was not found (user %v). %s" $collection $z.userID $hint -}}
+      {{- end -}}
+    {{- end -}}
+    {{- range $batch }}{{ with .csljson }}{{ $source = $source | append . }}{{ end }}{{ end -}}
+    {{- if lt (len $batch) $pageSize }}{{ break }}{{ end -}}
+    {{- if eq $n (sub $maxPages 1) -}}
+      {{- warnf "publications shortcode: Zotero collection %s has more than %d items; only the first %d are shown." $collection (mul $maxPages $pageSize) (mul $maxPages $pageSize) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -123,6 +134,19 @@
   {{- with $p.DOI }}{{ $kv = $kv | append (printf "rft_id=%s" (urlquery (printf "info:doi/%s" .))) }}{{ end }}
   {{- with $p.URL }}{{ $kv = $kv | append (printf "rft_id=%s" (urlquery .)) }}{{ end }}
 
+  {{- /* A full stop is added after each part of the entry only if the text there does not
+         already end in . ? ! or …, so that titles like "Europa?" do not become "Europa?." */}}
+  {{- $endsInPunct := `[.?!…]$` }}
+  {{- $title := printf "%v" ($p.title | default "") }}
+  {{- $tail := "" }}{{/* last text of the container/volume/issue part */}}
+  {{- with $container }}{{ $tail = printf "%v" . }}{{ end }}
+  {{- with $p.volume }}{{ $tail = printf "%v" . }}{{ end }}
+  {{- with $p.issue }}{{ $tail = printf "(%v)" . }}{{ end }}
+  {{- $last := $tail }}{{/* last text before the final full stop */}}
+  {{- with $place }}{{ $last = printf "%v" . }}{{ end }}
+  {{- with $p.publisher }}{{ $last = printf "%v" . }}{{ end }}
+  {{- with $p.page }}{{ $last = "0" }}{{ end }}
+
   <li id="{{ $p.id }}">
     {{- $lead := slice }}
     {{- with $names }}{{ $lead = $lead | append (delimit . "; ") }}{{ end }}
@@ -130,11 +154,11 @@
     {{- with $year }}{{ $lead = $lead | append (printf "(%d)" .) }}{{ end }}
     {{ with $lead }}{{ delimit . " " }}:{{ end }}
     {{ if $url }}<a href="{{ $url }}"><cite>{{ $p.title }}</cite></a>{{ else }}<cite>{{ $p.title }}</cite>{{ end }}
-    {{- with $p.genre }} [{{ . }}]{{ end }}.
-    {{- with $container }} In: <em>{{ . }}</em>{{ else }}{{ with $event }} {{ . }}{{ with $eventPlace }}, {{ . }}{{ end }}.{{ end }}{{ end }}
+    {{- with $p.genre }} [{{ . }}].{{ else }}{{ if not (findRE $endsInPunct $title 1) }}.{{ end }}{{ end }}
+    {{- with $container }} In: <em>{{ . }}</em>{{ else }}{{ with $event }} {{ . }}{{ with $eventPlace }}, {{ . }}{{ end }}{{ if not (findRE $endsInPunct (printf "%v" (or $eventPlace $event)) 1) }}.{{ end }}{{ end }}{{ end }}
     {{- with $p.volume }} {{ . }}{{ end }}{{ with $p.issue }} ({{ . }}){{ end }}
-    {{- if or $p.publisher $place }}{{ if $container }}.{{ end }} {{ with $place }}{{ . }}{{ if $p.publisher }}: {{ end }}{{ end }}{{ $p.publisher }}{{ end }}
-    {{- with $p.page }}, pp. {{ replace . "-" "–" }}{{ end }}{{ if or $container $p.publisher $place $p.page }}.{{ end }}
+    {{- if or $p.publisher $place }}{{ if and $container (not (findRE $endsInPunct $tail 1)) }}.{{ end }} {{ with $place }}{{ . }}{{ if $p.publisher }}: {{ end }}{{ end }}{{ $p.publisher }}{{ end }}
+    {{- with $p.page }}, pp. {{ replace . "-" "–" }}{{ end }}{{ if and (or $container $p.publisher $place $p.page) (not (findRE $endsInPunct $last 1)) }}.{{ end }}
     {{- with $p.DOI }} DOI: <a href="https://doi.org/{{ . }}">{{ . }}</a>{{ end }}
     <span class="Z3988" title="{{ delimit $kv "&" }}"></span>
   </li>

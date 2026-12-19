@@ -11,7 +11,7 @@ Information pursuant to § 5 of the German Digital Services Act (Digitale-Dienst
 
 Thorsten Wübbena  
 c/o Leibniz Institute of European History (IEG)  
-Alte Universitätsstraße 19  
+Alte Universitätsstrasse 19  
 55116 Mainz  
 Germany
 
@@ -22,6 +22,9 @@ Email: [wuebbena@ieg-mainz.de](mailto:wuebbena@ieg-mainz.de)
 Thorsten Wübbena, address as above
 
 This is a private website presenting my academic work. It is not an official website of Mainz University of Applied Sciences or of the Leibniz Institute of European History.
+
+**Technical realisation**  
+This website is built with the static site generator [Hugo](https://gohugo.io/), the theme [PaperMod](https://github.com/adityatelange/hugo-PaperMod/) and the template [hugo-website](https://github.com/pmichaillat/hugo-website/).
 
 **Liability for links**  
 This website contains links to external third-party websites whose content I have no control over. The respective provider or operator is always responsible for the content of linked pages. If I become aware of any legal infringements, I will remove such links immediately.
@@ -34,7 +37,7 @@ This website contains links to external third-party websites whose content I hav
 
 The controller responsible for data processing on this website within the meaning of the EU General Data Protection Regulation (GDPR) is:
 
-Thorsten Wübbena, c/o Leibniz Institute of European History (IEG), Alte Universitätsstraße 19, 55116 Mainz, Germany, email: [wuebbena@ieg-mainz.de](mailto:wuebbena@ieg-mainz.de)
+Thorsten Wübbena, c/o Leibniz Institute of European History (IEG), Alte Universitätsstrasse 19, 55116 Mainz, Germany, email: [wuebbena@ieg-mainz.de](mailto:wuebbena@ieg-mainz.de)
 
 ### 2. General information
 

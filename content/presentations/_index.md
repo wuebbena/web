@@ -1,5 +1,5 @@
 ---
-title: "Presentations, Posters, Conferences, Workshops"
+title: "Presentations | Posters | Conferences | Workshops"
 description: "Presentations, posters, and conferences and workshops organised by Thorsten Wübbena."
 ---
 

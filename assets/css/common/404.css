@@ -11,3 +11,8 @@
     color: var(--secondary);  
     gap: 2.5rem;
 }
+
+.not-found a {
+    color: var(--primary);
+    box-shadow: 0 2px 0 var(--darkcolor);
+}

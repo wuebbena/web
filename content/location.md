@@ -2,6 +2,7 @@
 title: "Location"
 date: 2024-05-08
 hidemeta: true
+schemaType: ContactPage
 description: "Thorsten Wübbena's mailing and office addresses at the Leibniz Institute of European History (IEG)."
 
 ---
@@ -10,7 +11,7 @@ description: "Thorsten Wübbena's mailing and office addresses at the Leibniz In
 
 Thorsten Wübbena  
 Leibniz Institute of European History (IEG)  
-Alte Universitätsstraße 19  
+Alte Universitätsstrasse 19  
 55116 Mainz  
 
 ---

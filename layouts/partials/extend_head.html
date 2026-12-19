@@ -1,3 +1,7 @@
+{{- /* Description of the preview image (og:image) for screen readers in link previews. */ -}}
+{{- with site.Params.images }}
+<meta property="og:image:alt" content="{{ site.Params.profileMode.imageTitle | default site.Title }}">
+{{- end }}
 {{ if .IsHome }}
 <script type="application/ld+json">
 {

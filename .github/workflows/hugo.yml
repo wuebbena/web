@@ -46,6 +46,8 @@ jobs:
         uses: actions/checkout@v5
         with:
           submodules: recursive
+          # Full history, so that Hugo can date each page by its last commit (enableGitInfo).
+          fetch-depth: 0
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v6
