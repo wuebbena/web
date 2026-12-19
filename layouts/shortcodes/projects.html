@@ -1,5 +1,6 @@
 {{- /*
-  Renders projects from data/projects.yml.
+  Renders projects from data/projects.yml as a list with a year column. Uses the same
+  styles as the Employment page (assets/css/extended/employment.css).
 
   Parameters:
     status  "ongoing" or "finished" (omit to show all)
@@ -26,22 +27,25 @@
 {{- end -}}
 
 {{- if $items }}
-<ul class="projects">
+<ol class="employment-list">
 {{- range sort $items "sortkey" "desc" }}
   {{- $p := .p }}
-  {{- $years := "" }}
-  {{- if not $p.end }}{{ $years = printf "since %d" .start }}
-  {{- else if eq .start .end }}{{ $years = printf "%d" .start }}
-  {{- else }}{{ $years = printf "%d–%d" .start .end }}{{ end }}
-  {{- $meta := slice $years }}
+  {{- $meta := slice }}
   {{- with $p.role }}{{ $meta = $meta | append (printf "Role: %s" .) }}{{ end }}
   {{- with $p.funder }}{{ $meta = $meta | append (printf "Funding: %s" .) }}{{ end }}
   {{- with $p.partners }}{{ $meta = $meta | append (printf "Partners: %s" .) }}{{ end }}
   <li>
-    <strong>{{ with $p.url }}<a href="{{ . }}">{{ $p.title }}</a>{{ else }}{{ $p.title }}{{ end }}</strong>
-    {{- with $p.subtitle }} – {{ . }}{{ end }}
-    <br><small>{{ delimit $meta " · " }}</small>
+    <div class="el-years">{{ if not $p.end }}since {{ .start }}{{ else if eq .start .end }}{{ .start }}{{ else }}{{ .start }}–{{ .end }}{{ end }}</div>
+    <div class="el-body">
+      <strong class="el-position">{{ with $p.url }}<a href="{{ . }}">{{ $p.title }}</a>{{ else }}{{ $p.title }}{{ end }}</strong>
+      {{- with $p.subtitle }}
+      <div class="el-org">{{ . }}</div>
+      {{- end }}
+      {{- with $meta }}
+      <div class="el-detail">{{ delimit . " · " }}</div>
+      {{- end }}
+    </div>
   </li>
 {{- end }}
-</ul>
+</ol>
 {{- end }}

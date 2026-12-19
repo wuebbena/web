@@ -42,7 +42,8 @@
     --border: rgb(51, 51, 51);
 }
 
-.list {
+/* Every page has the same grey ground, not only the section pages (class "list"). */
+body:not(.dark) {
     background: var(--code-bg);
 }
 

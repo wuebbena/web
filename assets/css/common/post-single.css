@@ -3,9 +3,9 @@
     margin: 24px auto var(--content-gap) auto;
 }
 
+/* Same title size on single pages (Location, Legal) as on the section pages. */
 .post-title {
-    margin-bottom: 20px;
-    font-size: 36px;
+    font-size: var(--h1size);
 }
 
 .post-description {
@@ -57,14 +57,14 @@
     font-size: 15px;    
     font-weight: var(--semibold);
     text-transform: uppercase;
-    color: var(--gray);
+    color: var(--secondary);
 }
 
 .post-content h5 {
     font-size: 14px;
     font-weight: var(--semibold);
     text-transform: uppercase;
-    color: var(--gray);
+    color: var(--secondary);
 }
 
 .post-content h6 {
@@ -101,6 +101,14 @@
 .post-content ul {
     padding-inline-start: 20px;
     margin-left: var(--marginleft); 
+}
+
+/* Small screens: indent lists less, so the text keeps more of the narrow width. */
+@media screen and (max-width: 768px) {
+    .post-content ol,
+    .post-content ul {
+        margin-left: 0;
+    }
 }
 
 .post-content li {
