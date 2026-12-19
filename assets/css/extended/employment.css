@@ -1,4 +1,6 @@
-/* Employment page: CV-style list (layouts/shortcodes/employment.html) */
+/* CV-style list with a year column: Employment, Projects, Memberships
+   (layouts/shortcodes/employment.html, projects.html, memberships.html)
+   and the publication lists (publications.html). */
 
 /* --- CV list ------------------------------------------------------------- */
 .post-content .employment-list {
@@ -6,7 +8,7 @@
   padding-left: 0;
   margin: 0;
 }
-.post-content .employment-list li {
+.post-content .employment-list > li {
   display: grid;
   grid-template-columns: 7.5rem 1fr;
   gap: 1rem;
@@ -14,7 +16,7 @@
   margin: 0;
   border-bottom: 1px solid var(--border);
 }
-.post-content .employment-list li:last-child {
+.post-content .employment-list > li:last-child {
   border-bottom: none;
 }
 .employment-list .el-years {
@@ -32,14 +34,38 @@
 .employment-list .el-detail {
   margin-top: 0.3rem;
   color: var(--secondary);
-  font-size: 0.9em;
+  font-size: 16px;
   line-height: 1.45;
 }
 
 /* --- Phones -------------------------------------------------------------- */
 @media (max-width: 600px) {
-  .post-content .employment-list li {
+  .post-content .employment-list > li {
     grid-template-columns: 1fr;
     gap: 0.25rem;
   }
+}
+
+/* --- Publication lists (layouts/shortcodes/publications.html) -------------- */
+/* the year is a heading (for screen readers) but looks like the year column */
+.post-content .publication-years h3.el-years {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: var(--lineheight);
+}
+.post-content ul.publications {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.post-content ul.publications > li {
+  margin: 0 0 0.75rem;
+}
+.post-content ul.publications > li:last-child {
+  margin-bottom: 0;
+}
+/* titles upright; the volume or journal (em) stays italic */
+.post-content ul.publications cite {
+  font-style: normal;
 }

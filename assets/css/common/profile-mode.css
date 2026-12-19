@@ -22,6 +22,11 @@
     font-size: 2.5rem;
 }
 
+/* subtitle under the name: same size as body text on the other pages */
+.profile .profile_inner > span {
+    font-size: var(--textsize);
+}
+
 .profile img {
     border-radius: 50%;
     border: 1px solid var(--tertiary);

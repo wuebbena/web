@@ -11,7 +11,7 @@
     (omit)      uses data/publications.json (CSL-JSON, e.g. a Better BibTeX auto-export)
 
   Layout (optional):
-    group   "none" -> one flat list instead of year subheadings (default: grouped by year)
+    group   "none" -> one flat list (default: grouped by year, the year in a column on the left)
 
   Filters (optional, work with both sources):
     types   comma-separated CSL types, e.g. "article-journal,chapter,paper-conference"
@@ -88,12 +88,18 @@
 {{- else }}
   {{- $groups = slice "all" }}
 {{- end }}
+{{- /* Grouped by year: one row per year, the year in a column on the left (same layout and
+       styles as the Employment page, assets/css/extended/employment.css). */}}
+{{- if $groupByYear }}
+<ol class="employment-list publication-years">
+{{- end }}
 {{- range $groups }}
 {{- $g := . }}
 {{- $groupItems := $sorted }}
 {{- if $groupByYear }}
   {{- $groupItems = where $sorted "year" $g }}
-<h3 class="publications-year">{{ if $g }}{{ $g }}{{ else }}Undated{{ end }}</h3>
+<li>
+<h3 class="el-years">{{ if $g }}{{ $g }}{{ else }}Undated{{ end }}</h3>
 {{- end }}
 <ul class="publications">
 {{- range $groupItems }}
@@ -164,5 +170,11 @@
   </li>
 {{- end }}
 </ul>
+{{- if $groupByYear }}
+</li>
+{{- end }}
+{{- end }}
+{{- if $groupByYear }}
+</ol>
 {{- end }}
 {{- end }}

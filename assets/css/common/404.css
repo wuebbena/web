@@ -5,11 +5,15 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: 1.3rem;
+    font-size: var(--textsize);
     font-weight: 500;
     text-align: center;
     color: var(--secondary);  
     gap: 2.5rem;
+}
+
+.not-found h1 {
+    font-size: var(--h1size);
 }
 
 .not-found a {
