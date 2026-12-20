@@ -1,0 +1,17 @@
+{{- /* Overrides the theme's social icons:
+       - external profiles open in a new tab and carry rel="me" (identity links, e.g. for Mastodon);
+       - the internal Location page opens in the same tab, without rel="me";
+       - the e-mail link keeps rel="me" but opens no empty tab;
+       - every link has an accessible name (aria-label); the icons themselves are decorative. */ -}}
+<div class="social-icons" {{ with .align}}align="{{.}}" {{- end }}>
+    {{- range site.Params.socialIcons }}
+    {{- $url := trim .url " " }}
+    {{- $label := .title | default .name }}
+    {{- $attrs := "" }}
+    {{- if hasPrefix $url "http" }}{{ $attrs = ` target="_blank" rel="noopener noreferrer me"` }}
+    {{- else if hasPrefix $url "mailto:" }}{{ $attrs = ` rel="me"` }}{{ end }}
+    <a href="{{ $url | safeURL }}"{{ $attrs | safeHTMLAttr }} title="{{ $label }}" aria-label="{{ $label }}">
+        {{ replaceRE `<svg\b` `<svg aria-hidden="true" focusable="false"` (partial "svg.html" .) 1 | safeHTML }}
+    </a>
+    {{- end }}
+</div>

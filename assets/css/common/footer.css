@@ -53,7 +53,14 @@
     color: var(--secondary);
 }
 
-.top-link:focus,
-#theme-toggle:focus {
+/* No focus ring after a mouse click, but a visible one for keyboard users. */
+.top-link:focus:not(:focus-visible),
+#theme-toggle:focus:not(:focus-visible) {
     outline: 0;
+}
+
+.top-link:focus-visible,
+#theme-toggle:focus-visible {
+    outline: 2px solid var(--darkcolor);
+    outline-offset: 2px;
 }

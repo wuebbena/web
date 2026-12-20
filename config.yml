@@ -100,7 +100,8 @@ params:
           imageUrl: "picture.jpeg"
           imageWidth: 160
           imageHeight: 160
-          imageTitle: "Portrait of Thorsten Wübbena"
+          # Alt text of the profile picture (a drawn avatar, not a photo).
+          imageTitle: "Illustrated avatar of Thorsten Wübbena"
           buttons:
             # Same short labels as the main menu.
             - name: Publications
@@ -121,7 +122,7 @@ params:
 
     socialIcons:
         - name: Location
-          url: location/
+          url: /location/
         - name: Institutional Website
           url: https://www.ieg-mainz.de/en/person/wuebbena/
         - name: Mastodon

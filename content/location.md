@@ -13,6 +13,7 @@ Thorsten Wübbena
 Leibniz Institute of European History (IEG)  
 Alte Universitätsstrasse 19  
 55116 Mainz  
+Germany  
 
 ---
 
@@ -22,6 +23,7 @@ Leibniz Institute of European History (IEG)
 Diether-von-Isenburg-Strasse 9-11  
 Room 03-02  
 55116 Mainz  
+Germany  
 
 ---
 
