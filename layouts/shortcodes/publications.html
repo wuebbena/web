@@ -119,6 +119,34 @@
   {{- $event := index $p "event-title" | default $p.event }}
   {{- $place := index $p "publisher-place" }}
   {{- $eventPlace := index $p "event-place" }}
+
+  {{- /* Book series: books and book chapters show their series in brackets with its number,
+         e.g. "In: Book title (Series 12)" or "Book title (Series 12)". The number comes from
+         "collection-number" or, as it is entered in Zotero, from "volume". */}}
+  {{- $volume := $p.volume }}
+  {{- $series := "" }}{{ $seriesNo := "" }}
+  {{- $ctitle := index $p "collection-title" | default "" }}
+  {{- if and (in (slice "book" "chapter") $p.type) $ctitle (ne (printf "%v" $ctitle) (printf "%v" (index $p "container-title" | default ""))) }}
+    {{- $series = printf "%v" $ctitle }}
+    {{- with index $p "collection-number" }}{{ $seriesNo = printf "%v" . }}{{ else }}{{ with $volume }}{{ $seriesNo = printf "%v" . }}{{ $volume = "" }}{{ end }}{{ end }}
+    {{- $container = index $p "container-title" }}
+  {{- end }}
+
+  {{- /* Talks without a container: event and place together, "DH 2026, Daejeon." The place is
+         left out if the event name already contains it ("Landesmuseum Mainz"). Either way it
+         is not repeated further on. */}}
+  {{- $pubPlace := $place }}
+  {{- if and $event (not $container) (not $eventPlace) $place (not $p.publisher) }}
+    {{- $eventPlace = $place }}{{ $pubPlace = "" }}
+  {{- end }}
+  {{- with $eventPlace }}
+    {{- $re := printf `(?i)(^|[^\p{L}])%s($|[^\p{L}])` (replaceRE `([\\.+*?()|\[\]{}^$])` `\$1` (printf "%v" .)) }}
+    {{- if findRE $re (printf "%v" $event) 1 }}{{ $eventPlace = "" }}{{ end }}
+  {{- end }}
+
+  {{- /* Genre in English for display (config: params.zotero.genreLabels); Zotero keeps its values. */}}
+  {{- $genre := "" }}
+  {{- with $p.genre }}{{ $genre = printf "%v" . }}{{ with index (site.Params.zotero.genreLabels | default dict) (lower $genre) }}{{ $genre = . }}{{ end }}{{ end }}
   {{- $url := "" }}
   {{- with $p.DOI }}{{ $url = printf "https://doi.org/%s" . }}{{ else }}{{ with $p.URL }}{{ $url = . }}{{ end }}{{ end }}
 
@@ -153,10 +181,11 @@
   {{- $title := printf "%v" ($p.title | default "") }}
   {{- $tail := "" }}{{/* last text of the container/volume/issue part */}}
   {{- with $container }}{{ $tail = printf "%v" . }}{{ end }}
-  {{- with $p.volume }}{{ $tail = printf "%v" . }}{{ end }}
+  {{- with $volume }}{{ $tail = printf "%v" . }}{{ end }}
   {{- with $p.issue }}{{ $tail = printf "(%v)" . }}{{ end }}
+  {{- if and $series $container }}{{ $tail = ")" }}{{ end }}
   {{- $last := $tail }}{{/* last text before the final full stop */}}
-  {{- with $place }}{{ $last = printf "%v" . }}{{ end }}
+  {{- with $pubPlace }}{{ $last = printf "%v" . }}{{ end }}
   {{- with $p.publisher }}{{ $last = printf "%v" . }}{{ end }}
   {{- with $p.page }}{{ $last = "0" }}{{ end }}
 
@@ -164,14 +193,18 @@
     {{- $lead := slice }}
     {{- with $names }}{{ $lead = $lead | append (delimit . "; ") }}{{ end }}
     {{- if and (not $p.author) $p.editor }}{{ $lead = $lead | append (cond (gt (len $p.editor) 1) "(eds.)" "(ed.)") }}{{ end }}
-    {{- with $year }}{{ $lead = $lead | append (printf "(%d)" .) }}{{ end }}
+    {{- if $names }}{{ with $year }}{{ $lead = $lead | append (printf "(%d)" .) }}{{ end }}{{ end }}
     {{ with $lead }}{{ delimit . " " }}:{{ end }}
     {{ if $url }}<a href="{{ $url }}"><cite>{{ $p.title }}</cite></a>{{ else }}<cite>{{ $p.title }}</cite>{{ end }}
-    {{- with $p.genre }} [{{ . }}].{{ else }}{{ if not (findRE $endsInPunct $title 1) }}.{{ end }}{{ end }}
-    {{- with $container }} In: <em>{{ . }}</em>{{ else }}{{ with $event }} {{ . }}{{ with $eventPlace }}, {{ . }}{{ end }}{{ if not (findRE $endsInPunct (printf "%v" (or $eventPlace $event)) 1) }}.{{ end }}{{ end }}{{ end }}
-    {{- with $p.volume }} {{ . }}{{ end }}{{ with $p.issue }} ({{ . }}){{ end }}
-    {{- if or $p.publisher $place }}{{ if and $container (not (findRE $endsInPunct $tail 1)) }}.{{ end }} {{ with $place }}{{ . }}{{ if $p.publisher }}: {{ end }}{{ end }}{{ $p.publisher }}{{ end }}
-    {{- with $p.page }}, pp. {{ replace . "-" "–" }}{{ end }}{{ if and (or $container $p.publisher $place $p.page) (not (findRE $endsInPunct $last 1)) }}.{{ end }}
+    {{- $titleEnd := $title }}
+    {{- if and $series (not $container) }} ({{ $series }}{{ with $seriesNo }} {{ . }}{{ end }}){{ $titleEnd = ")" }}{{ end }}
+    {{- if and (not $names) (not $groupByYear) $year }} ({{ $year }}){{ $titleEnd = ")" }}{{ end }}
+    {{- with $genre }} [{{ . }}].{{ else }}{{ if not (findRE $endsInPunct $titleEnd 1) }}.{{ end }}{{ end }}
+    {{- with $container }} In: <em>{{ . }}</em>{{ else }}{{ with $event }} {{ . }}{{ with $eventPlace }}{{ if findRE `[?!]$` (printf "%v" $event) 1 }} {{ else }}, {{ end }}{{ . }}{{ end }}{{ if not (findRE $endsInPunct (printf "%v" (or $eventPlace $event)) 1) }}.{{ end }}{{ end }}{{ end }}
+    {{- with $volume }} {{ . }}{{ end }}{{ with $p.issue }} ({{ . }}){{ end }}
+    {{- if and $series $container }} ({{ $series }}{{ with $seriesNo }} {{ . }}{{ end }}){{ end }}
+    {{- if or $p.publisher $pubPlace }}{{ if and $container (not (findRE $endsInPunct $tail 1)) }}.{{ end }} {{ with $pubPlace }}{{ . }}{{ if $p.publisher }}: {{ end }}{{ end }}{{ $p.publisher }}{{ end }}
+    {{- with $p.page }}, pp. {{ replace . "-" "–" }}{{ end }}{{ if and (or $container $p.publisher $pubPlace $p.page) (not (findRE $endsInPunct $last 1)) }}.{{ end }}
     {{- with $p.DOI }} DOI: <a href="https://doi.org/{{ . }}">{{ . }}</a>{{ end }}
     <span class="Z3988" title="{{ delimit $kv "&" }}"></span>
   </li>

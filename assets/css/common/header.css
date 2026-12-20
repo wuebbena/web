@@ -50,15 +50,22 @@ body:not(.dark) #sun {
     display: none;
 }
 
+/* The menu wraps onto further lines on narrow screens instead of scrolling sideways,
+   so every section stays visible. */
 #menu {
     list-style: none;
     word-break: keep-all;
-    overflow-x: auto;
     white-space: nowrap;
+    flex-wrap: wrap;
+    column-gap: var(--gap);
 }
 
-#menu li + li {
-    margin-inline-start: var(--gap);
+@media screen and (max-width: 768px) {
+    #menu {
+        line-height: 2.4;
+        column-gap: 18px;
+        margin-bottom: 8px;
+    }
 }
 
 #menu a {

@@ -16,27 +16,34 @@ disableKinds: ["taxonomy", "term", "rss"]
 
 menu:
     main:
+        # Short labels so the menu fits on phones; the full section titles stay as page
+        # headings (content/*/_index.md) and appear as tooltip (title).
         - name: Publications
           url: publications/
           weight: 1
-        - name: Presentations | Posters | Conferences | Workshops
+        - name: Talks & Events
+          title: Presentations | Posters | Conferences | Workshops
           url: presentations/
-          weight: 2 
-        - name: Data | Software
+          weight: 2
+        - name: Data & Software
+          title: Data | Software
           url: data/
-          weight: 3 
+          weight: 3
         - name: Projects
           url: projects/
           weight: 4
-        - name: Interviews | Clips | Misc
+        - name: Media
+          title: Interviews | Clips | Misc
           url: misc/
-          weight: 5 
-        - name: Memberships | Committees | Reviewing
+          weight: 5
+        - name: Service
+          title: Memberships | Committees | Reviewing
           url: memberships/
           weight: 6
-        - name: Employment history
+        - name: Career
+          title: Employment history
           url: employment/
-          weight: 7 
+          weight: 7
 
 
 
@@ -73,6 +80,15 @@ params:
     math: false
     zotero:
         userID: 918848
+        # English display labels for the German genre values used in Zotero (presentation type,
+        # website type, report type). Only the display changes; Zotero keeps its own values.
+        # Keys are matched in lower case. Values not listed here are shown as they are.
+        genreLabels:
+            vortrag: Talk
+            impulsvortrag: Input talk
+            konferenz: Conference
+            online-edition: Online edition
+            leitfaden: Guide
         # No API key here: this repository is public.
         # A key is only needed if the Zotero library is private. It then comes from the
         # environment variable HUGO_PARAMS_ZOTERO_APIKEY, which the GitHub workflows fill
@@ -86,19 +102,20 @@ params:
           imageHeight: 160
           imageTitle: "Portrait of Thorsten Wübbena"
           buttons:
+            # Same short labels as the main menu.
             - name: Publications
               url: publications/
-            - name: Presentations | Posters | Conferences | Workshops
+            - name: Talks & Events
               url: presentations/
-            - name: Data | Software
+            - name: Data & Software
               url: data/
             - name: Projects
               url: projects/
-            - name: Interviews | Clips | Misc
+            - name: Media
               url: misc/
-            - name: Memberships | Committees | Reviewing
+            - name: Service
               url: memberships/
-            - name: Employment history
+            - name: Career
               url: employment/
 
 
