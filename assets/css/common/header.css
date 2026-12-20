@@ -98,3 +98,24 @@ body:not(.dark) #sun {
 .logo-switches {
     flex-wrap: inherit;
 }
+
+/* "Skip to content": off screen until a keyboard user tabs to it. */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    padding: 8px 16px;
+    background: var(--primary);
+    color: var(--theme);
+    border-radius: 0 0 var(--radius) 0;
+}
+
+.skip-link:focus {
+    left: 0;
+}
+
+/* Elements that only receive focus from a jump link (tabindex="-1") get no focus ring. */
+[tabindex="-1"]:focus {
+    outline: none;
+}

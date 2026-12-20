@@ -60,6 +60,16 @@
     color: var(--secondary);
 }
 
+/* Second-level headings that look like small labels (e.g. on the Location page:
+   "## Mailing address {.label}"), so the heading order stays correct. */
+.post-content h2.label {
+    margin: 24px 0 16px;
+    font-size: 14px;
+    font-weight: var(--semibold);
+    text-transform: uppercase;
+    color: var(--secondary);
+}
+
 .post-content h5 {
     font-size: 14px;
     font-weight: var(--semibold);

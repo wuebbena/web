@@ -11,6 +11,11 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
         e.preventDefault();
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         target.scrollIntoView(reduce ? undefined : { behavior: "smooth" });
+        // Move keyboard focus with the jump (e.g. "Skip to content"), except for "back to top".
+        if (id !== "top") {
+            if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+            target.focus({ preventScroll: true });
+        }
         if (id === "top") {
             history.replaceState(null, null, " ");
         } else {

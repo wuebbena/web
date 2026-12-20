@@ -7,7 +7,7 @@ description: "Thorsten Wübbena's mailing and office addresses at the Leibniz In
 
 ---
 
-#### Mailing address
+## Mailing address {.label}
 
 Thorsten Wübbena  
 Leibniz Institute of European History (IEG)  
@@ -17,7 +17,7 @@ Germany
 
 ---
 
-#### Office address
+## Office address {.label}
 
 Leibniz Institute of European History (IEG)  
 Diether-von-Isenburg-Strasse 9-11  
@@ -27,6 +27,6 @@ Germany
 
 ---
 
-#### Office location
+## Office location {.label}
 
 [Show on OpenStreetMap](https://www.openstreetmap.org/?mlat=50.00697&mlon=8.26892#map=19/50.00697/8.26892)  

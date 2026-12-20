@@ -144,6 +144,18 @@
     {{- if findRE $re (printf "%v" $event) 1 }}{{ $eventPlace = "" }}{{ end }}
   {{- end }}
 
+  {{- /* Language of the entry (Zotero field "Language", e.g. "de-DE" or "de-DE, en-GB"): the
+         first value, if it differs from the site language, is set as lang on the title,
+         the container and the event, so screen readers pronounce them correctly. */}}
+  {{- $lang := "" }}
+  {{- with $p.language }}
+    {{- $first := trim (index (split (replaceRE `[;,]` "," (printf "%v" .)) ",") 0) " " }}
+    {{- $primary := lower (index (split (replace $first "_" "-") "-") 0) }}
+    {{- if and (findRE `^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$` (replace $first "_" "-") 1) (ne $primary (lower site.Language.Lang)) }}
+      {{- $lang = replace $first "_" "-" }}
+    {{- end }}
+  {{- end }}
+
   {{- /* Genre in English for display (config: params.zotero.genreLabels); Zotero keeps its values. */}}
   {{- $genre := "" }}
   {{- with $p.genre }}{{ $genre = printf "%v" . }}{{ with index (site.Params.zotero.genreLabels | default dict) (lower $genre) }}{{ $genre = . }}{{ end }}{{ end }}
@@ -195,12 +207,12 @@
     {{- if and (not $p.author) $p.editor }}{{ $lead = $lead | append (cond (gt (len $p.editor) 1) "(eds.)" "(ed.)") }}{{ end }}
     {{- if $names }}{{ with $year }}{{ $lead = $lead | append (printf "(%d)" .) }}{{ end }}{{ end }}
     {{ with $lead }}{{ delimit . " " }}:{{ end }}
-    {{ if $url }}<a href="{{ $url }}"><cite>{{ $p.title }}</cite></a>{{ else }}<cite>{{ $p.title }}</cite>{{ end }}
+    {{ if $url }}<a href="{{ $url }}"><cite{{ with $lang }} lang="{{ . }}"{{ end }}>{{ $p.title }}</cite></a>{{ else }}<cite{{ with $lang }} lang="{{ . }}"{{ end }}>{{ $p.title }}</cite>{{ end }}
     {{- $titleEnd := $title }}
     {{- if and $series (not $container) }} ({{ $series }}{{ with $seriesNo }} {{ . }}{{ end }}){{ $titleEnd = ")" }}{{ end }}
     {{- if and (not $names) (not $groupByYear) $year }} ({{ $year }}){{ $titleEnd = ")" }}{{ end }}
     {{- with $genre }} [{{ . }}].{{ else }}{{ if not (findRE $endsInPunct $titleEnd 1) }}.{{ end }}{{ end }}
-    {{- with $container }} In: <em>{{ . }}</em>{{ else }}{{ with $event }} {{ . }}{{ with $eventPlace }}{{ if findRE `[?!]$` (printf "%v" $event) 1 }} {{ else }}, {{ end }}{{ . }}{{ end }}{{ if not (findRE $endsInPunct (printf "%v" (or $eventPlace $event)) 1) }}.{{ end }}{{ end }}{{ end }}
+    {{- with $container }} In: <em{{ with $lang }} lang="{{ . }}"{{ end }}>{{ . }}</em>{{ else }}{{ with $event }} {{ if $lang }}<span lang="{{ $lang }}">{{ . }}</span>{{ else }}{{ . }}{{ end }}{{ with $eventPlace }}{{ if findRE `[?!]$` (printf "%v" $event) 1 }} {{ else }}, {{ end }}{{ . }}{{ end }}{{ if not (findRE $endsInPunct (printf "%v" (or $eventPlace $event)) 1) }}.{{ end }}{{ end }}{{ end }}
     {{- with $volume }} {{ . }}{{ end }}{{ with $p.issue }} ({{ . }}){{ end }}
     {{- if and $series $container }} ({{ $series }}{{ with $seriesNo }} {{ . }}{{ end }}){{ end }}
     {{- if or $p.publisher $pubPlace }}{{ if and $container (not (findRE $endsInPunct $tail 1)) }}.{{ end }} {{ with $pubPlace }}{{ . }}{{ if $p.publisher }}: {{ end }}{{ end }}{{ $p.publisher }}{{ end }}
