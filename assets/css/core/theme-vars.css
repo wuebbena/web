@@ -42,6 +42,30 @@
     --border: rgb(51, 51, 51);
 }
 
+/* Dark mode follows the visitor's system setting (prefers-color-scheme): no switch, no
+   JavaScript, nothing stored. The same relationships as in light mode: the page ground is
+   --code-bg, cards and entries are a little lighter. */
+:root {
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --theme: rgb(37, 38, 41);
+        --entry: rgb(46, 46, 51);
+        --primary: rgb(218, 218, 219);
+        --secondary: rgb(160, 161, 163);
+        --tertiary: rgb(65, 66, 68);
+        --gray: rgb(120, 120, 122);
+        --content: rgb(205, 205, 206);
+        --code-block-bg: rgb(46, 46, 51);
+        --code-bg: rgb(29, 30, 32);
+        --border: rgb(51, 51, 51);
+        --darkcolor: #8e9fc6;
+        --lightcolor: #4c5670;
+    }
+}
+
 /* Every page has the same grey ground, not only the section pages (class "list"). */
 body:not(.dark) {
     background: var(--code-bg);

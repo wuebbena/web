@@ -43,8 +43,6 @@ Thorsten Wübbena, c/o Leibniz Institute of European History (IEG), Alte Univers
 
 This website does not use cookies, tracking or analytics services. There are no contact forms, no comment functions and no user accounts. Personal data is processed only to the technically necessary extent described in the following sections.
 
-For some convenience features (e.g. remembering the scroll position of the menu), the website uses your browser's local storage (localStorage). This data stays on your device and is not transmitted to me or to third parties.
-
 ### 3. Hosting via GitHub Pages
 
 This website is hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When you visit the website, GitHub processes technically necessary data, in particular your IP address, the date and time of access, the page requested, and browser and operating system information. This data is required to deliver the website and to ensure its security.
@@ -61,4 +59,4 @@ Under the GDPR, you have the right of access (Art. 15), rectification (Art. 16),
 
 You also have the right to lodge a complaint with a data protection supervisory authority, for example the State Commissioner for Data Protection and Freedom of Information of Rhineland-Palatinate (Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz), Hintere Bleiche 34, 55116 Mainz, Germany ([datenschutz.rlp.de](https://www.datenschutz.rlp.de/)).
 
-*Last updated: November 2026*
+*Last updated: December 2026*
