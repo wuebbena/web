@@ -86,3 +86,28 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # Tell search engines (Bing and other IndexNow members) that the pages have changed.
+  # Runs after pushes and manual runs, not after the daily rebuild. The key is public on purpose:
+  # it lies in static/ as <key>.txt and proves that the site itself sends the notice.
+  indexnow:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    needs: deploy
+    continue-on-error: true
+    env:
+      SITE: https://www.thorstenwuebbena.de
+      INDEXNOW_KEY: 82b73828829b13a7e9dfcb77634d92d7
+    steps:
+      - name: Submit the sitemap URLs to IndexNow
+        run: |
+          curl -fsS "$SITE/sitemap.xml" \
+            | grep -o '<loc>[^<]*</loc>' | sed -e 's#<loc>##' -e 's#</loc>##' > urls.txt
+          cat urls.txt
+          jq -R . urls.txt | jq -s \
+            --arg host "${SITE#https://}" --arg key "$INDEXNOW_KEY" --arg loc "$SITE/$INDEXNOW_KEY.txt" \
+            '{host: $host, key: $key, keyLocation: $loc, urlList: .}' > body.json
+          status=$(curl -sS -o response.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data @body.json)
+          echo "IndexNow answered HTTP $status"; cat response.txt
+          [[ "$status" == 200 || "$status" == 202 ]]

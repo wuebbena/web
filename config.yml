@@ -52,7 +52,9 @@ params:
     # removing it ends the verification.
     siteVerification:
         google: "5ccgCoa-JcYLqIcEHVpFx16lEH_778stD21_dUnMCic"
-    description: "This website serves as a central hub for Thorsten Wübbena’s academic work."
+    description: "Thorsten Wübbena, Professor of Digital Cultural Heritage in Mainz and head of the DH Lab at the IEG: publications, talks, data, software and projects."
+    # Title of the home page in browser tabs and search results (other pages: "<page title> – Thorsten Wübbena").
+    homeTitle: "Thorsten Wübbena – Professor of Digital Cultural Heritage"
     # Preview image for links shared on Mastodon, LinkedIn etc. (og:image), on every page:
     # a 1200 x 630 px card with portrait, name and roles (static/og-image.png).
     images: ["og-image.png"]

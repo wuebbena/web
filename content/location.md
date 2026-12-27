@@ -3,7 +3,7 @@ title: "Location"
 date: 2024-05-08
 hidemeta: true
 schemaType: ContactPage
-description: "Thorsten Wübbena's mailing and office addresses at the Leibniz Institute of European History (IEG)."
+description: "Mailing and office addresses of Thorsten Wübbena at the Leibniz Institute of European History (IEG) in Mainz, Germany, and the office location on OpenStreetMap."
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Publications"
-description: "Publications by Thorsten Wübbena: articles, books, edited volumes, blog posts and digital editions."
+description: "Articles, books, edited volumes, blog posts and digital editions by Thorsten Wübbena on the digital humanities, digital art history and cultural heritage."
 ---
 
 ## Articles and research papers

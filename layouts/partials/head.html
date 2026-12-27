@@ -19,7 +19,7 @@
   {{- else if and (not .IsHome) .Title -}}
     {{ .Title }} – {{ .Site.Title }}
   {{- else -}}
-    {{ .Site.Title }}
+    {{ site.Params.homeTitle | default .Site.Title }}
   {{- end -}}
 </title>
 
