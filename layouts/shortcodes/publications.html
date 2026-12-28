@@ -16,6 +16,10 @@
   Order: newest first by full date; within a year, entries with only a year come after the
   dated ones. Entries with the same date (or only the same year) are ordered by title.
 
+  People: authors (or editors etc.) come first. Interviewers, organisers and contributors are
+  named at the end of the entry ("Interviewers: …"). If an entry has no authors or editors,
+  its organisers or contributors come first instead, marked "(organisers)" / "(contributors)".
+
   Filters (optional, work with both sources):
     types   comma-separated CSL types, e.g. "article-journal,chapter,paper-conference"
     edited  "only"    -> only entries with editors but no authors (edited volumes)
@@ -115,6 +119,25 @@
   {{- $people := $p.author | default $p.editor | default $p.director | default (index $p "script-writer") | default $p.interviewer }}
   {{- $names := slice }}
   {{- range $people }}{{ $names = $names | append (cond (isset . "literal") .literal (printf "%s, %s" .family .given)) }}{{ end }}
+  {{- $authors := $names }}{{/* for COinS: without organisers and contributors */}}
+
+  {{- /* Further roles from Zotero, with their labels for one and for several people. */}}
+  {{- $roles := slice }}{{ $leadMark := "" }}
+  {{- range $role := slice
+      (dict "key" "interviewer" "one" "Interviewer" "many" "Interviewers")
+      (dict "key" "organizer" "one" "Organiser" "many" "Organisers")
+      (dict "key" "contributor" "one" "Contributor" "many" "Contributors") }}
+    {{- $roleNames := slice }}
+    {{- range index $p $role.key }}{{ $roleNames = $roleNames | append (cond (isset . "literal") .literal (printf "%s, %s" .family .given)) }}{{ end }}
+    {{- if $roleNames }}
+      {{- $label := cond (gt (len $roleNames) 1) $role.many $role.one }}
+      {{- if not $names }}
+        {{- $names = $roleNames }}{{ $leadMark = printf "(%s)" (lower $label) }}
+      {{- else if ne (delimit $roleNames "; ") (delimit $names "; ") }}
+        {{- $roles = $roles | append (printf "%s: %s" $label (delimit $roleNames "; ")) }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
   {{- $container := index $p "container-title" | default (index $p "collection-title") }}
   {{- $event := index $p "event-title" | default $p.event }}
   {{- $place := index $p "publisher-place" }}
@@ -178,7 +201,7 @@
     {{- $kv = $kv | append "rft_val_fmt=info:ofi/fmt:kev:mtx:dc" (printf "rft.title=%s" (urlquery $p.title)) (printf "rft.type=%s" (urlquery $p.type)) }}
     {{- with $container | default $event }}{{ $kv = $kv | append (printf "rft.source=%s" (urlquery .)) }}{{ end }}
   {{- end }}
-  {{- range $names }}{{ $kv = $kv | append (printf "rft.au=%s" (urlquery .)) }}{{ end }}
+  {{- range $authors }}{{ $kv = $kv | append (printf "rft.au=%s" (urlquery .)) }}{{ end }}
   {{- with $year }}{{ $kv = $kv | append (printf "rft.date=%d" .) }}{{ end }}
   {{- with $p.page }}{{ $kv = $kv | append (printf "rft.pages=%s" (urlquery .)) }}{{ end }}
   {{- with $p.publisher }}{{ $kv = $kv | append (printf "rft.pub=%s" (urlquery .)) }}{{ end }}
@@ -205,6 +228,7 @@
     {{- $lead := slice }}
     {{- with $names }}{{ $lead = $lead | append (delimit . "; ") }}{{ end }}
     {{- if and (not $p.author) $p.editor }}{{ $lead = $lead | append (cond (gt (len $p.editor) 1) "(eds.)" "(ed.)") }}{{ end }}
+    {{- with $leadMark }}{{ $lead = $lead | append . }}{{ end }}
     {{- if $names }}{{ with $year }}{{ $lead = $lead | append (printf "(%d)" .) }}{{ end }}{{ end }}
     {{ with $lead }}{{ delimit . " " }}:{{ end }}
     {{ if $url }}<a href="{{ $url }}"><cite{{ with $lang }} lang="{{ . }}"{{ end }}>{{ $p.title }}</cite></a>{{ else }}<cite{{ with $lang }} lang="{{ . }}"{{ end }}>{{ $p.title }}</cite>{{ end }}
@@ -216,7 +240,8 @@
     {{- with $volume }} {{ . }}{{ end }}{{ with $p.issue }} ({{ . }}){{ end }}
     {{- if and $series $container }} ({{ $series }}{{ with $seriesNo }} {{ . }}{{ end }}){{ end }}
     {{- if or $p.publisher $pubPlace }}{{ if and $container (not (findRE $endsInPunct $tail 1)) }}.{{ end }} {{ with $pubPlace }}{{ . }}{{ if $p.publisher }}: {{ end }}{{ end }}{{ $p.publisher }}{{ end }}
-    {{- with $p.page }}, pp. {{ replace . "-" "–" }}{{ end }}{{ if and (or $container $p.publisher $pubPlace $p.page) (not (findRE $endsInPunct $last 1)) }}.{{ end }}
+    {{- with $p.page }}, {{ if findRE `^\s*\d+\s*$` (printf "%v" .) 1 }}p.{{ else }}pp.{{ end }} {{ replace . "-" "–" }}{{ end }}{{ if and (or $container $p.publisher $pubPlace $p.page) (not (findRE $endsInPunct $last 1)) }}.{{ end }}
+    {{- range $roles }} {{ . }}{{ if not (findRE $endsInPunct . 1) }}.{{ end }}{{ end }}
     {{- with $p.DOI }} DOI: <a href="https://doi.org/{{ . }}">{{ . }}</a>{{ end }}
     <span class="Z3988" title="{{ delimit $kv "&" }}"></span>
   </li>

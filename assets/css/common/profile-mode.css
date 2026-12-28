@@ -27,6 +27,11 @@
     font-size: var(--textsize);
 }
 
+/* links in the subtitle: underlined like links in the text of the other pages */
+.profile .profile_inner > span a {
+    box-shadow: 0 2px 0 var(--darkcolor);
+}
+
 .profile img {
     border-radius: 50%;
     border: 1px solid var(--tertiary);
