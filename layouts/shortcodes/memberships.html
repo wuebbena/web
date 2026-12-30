@@ -16,7 +16,7 @@
 {{- if eq $show "reviewer" }}
 <ul class="reviewer-list">
   {{- range $data.reviewer }}
-  <li>{{ if .url }}<a href="{{ .url }}">{{ .name }}</a>{{ else }}{{ .name }}{{ end }}</li>
+  <li>{{ if .url }}<a href="{{ .url }}">{{ .name }}</a>{{ else }}{{ .name }}{{ end }}{{ with .name_de }} (<em lang="de">{{ . }}</em>){{ end }}</li>
   {{- end }}
 </ul>
 {{- else }}
