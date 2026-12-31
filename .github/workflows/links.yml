@@ -43,6 +43,8 @@ jobs:
           # Instead, --remap asks the DOI registry whether the DOI exists
           # (https://doi.org/api/handles/<DOI>: 200 = registered, 404 = unknown DOI).
           # A broken DOI therefore shows up in the report under that /api/handles/ address.
+          # ORCID blocks automated requests to its profile pages (403). A second --remap asks
+          # its public API instead (https://pub.orcid.org/v3.0/<iD>: 200 = exists, 404 = unknown iD).
           # LinkedIn and Google Scholar block automated checks, so they are skipped.
           # 429 ("too many requests") counts as OK: the page exists, the server is just busy.
           args: >-
@@ -50,6 +52,7 @@ jobs:
             --max-concurrency 4
             --accept 200,206,429
             --remap '^https?://(dx\.)?doi\.org/(10\..+)$ https://doi.org/api/handles/$2'
+            --remap '^https?://orcid\.org/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])/?$ https://pub.orcid.org/v3.0/$1'
             --exclude "linkedin\.com"
             --exclude "scholar\.google\.com"
             "public/**/*.html"
