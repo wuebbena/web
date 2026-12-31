@@ -16,7 +16,7 @@ jobs:
   linkcheck:
     runs-on: ubuntu-latest
     env:
-      HUGO_VERSION: 0.172.4
+      HUGO_VERSION: 0.173.2
     steps:
       - name: Install Hugo CLI
         run: |
