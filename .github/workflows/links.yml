@@ -76,6 +76,8 @@ jobs:
           title: Broken links found
           content-filepath: ./lychee/report.md
           labels: broken-links
+          # assign-issues.yml does not run for issues created by a workflow.
+          assignees: wuebbena
 
       - name: Close superseded and resolved reports
         env:

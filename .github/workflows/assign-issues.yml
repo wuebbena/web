@@ -1,0 +1,28 @@
+# Assigns every newly opened issue to the user "wuebbena".
+# Issues created by a workflow with the GITHUB_TOKEN do not trigger this workflow;
+# such workflows have to set the assignee themselves (see links.yml).
+name: Assign issues
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  assign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Assign the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          ASSIGNEE: wuebbena
+        # GitHub silently ignores users who cannot be assigned. Therefore grep checks
+        # the answer, and the run fails if the assignment is missing.
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$ISSUE/assignees" \
+            -f "assignees[]=$ASSIGNEE" --jq '.assignees[].login' | grep -ix "$ASSIGNEE"
